@@ -39,6 +39,7 @@ export default function QuestionsListPage() {
   const [total, setTotal] = useState(0);
   const [totalPages, setTotalPages] = useState(1);
 
+  if (!session) redirect("/login");
   if (session.user.role !== "ADMIN") redirect("/dashboard");
 
   useEffect(() => {

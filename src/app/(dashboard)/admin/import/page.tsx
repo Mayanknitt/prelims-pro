@@ -23,9 +23,18 @@ import {
 type ImportStatus = "idle" | "uploading" | "processing" | "done" | "error";
 
 export default function ImportPage() {
-  const { data: session, status } = useSession();
+  const { data: session, status: authStatus } = useSession();
+  if (authStatus === "loading") {
+    return (
+      <div className="flex items-center justify-center min-h-screen">
+        <div className="animate-spin h-8 w-8 border-4 border-blue-600 border-t-transparent rounded-full" />
+      </div>
+    );
+  }
+
+  if (!session) redirect("/login");
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const [status, setStatus] = useState<ImportStatus>("idle");
+  const [uploadStatus, setUploadStatus] = useState<ImportStatus>("idle");
   const [progress, setProgress] = useState(0);
   const [results, setResults] = useState<{
     success: number;
@@ -42,7 +51,7 @@ export default function ImportPage() {
       return;
     }
 
-    setStatus("uploading");
+    setUploadStatus("uploading");
     setProgress(10);
     setResults(null);
 
@@ -50,7 +59,7 @@ export default function ImportPage() {
     formData.append("file", file);
 
     try {
-      setStatus("processing");
+      setUploadStatus("processing");
       setProgress(40);
 
       const res = await fetch("/api/admin/import", {
@@ -66,11 +75,11 @@ export default function ImportPage() {
       }
 
       setResults(data);
-      setStatus("done");
+      setUploadStatus("done");
       setProgress(100);
       toast.success(`Imported ${data.success} questions successfully!`);
     } catch (err: any) {
-      setStatus("error");
+      setUploadStatus("error");
       toast.error(err.message || "Import failed");
     }
   };
@@ -135,7 +144,7 @@ export default function ImportPage() {
           className="p-12 text-center cursor-pointer"
           onClick={() => fileInputRef.current?.click()}
         >
-          {status === "idle" || status === "error" ? (
+          {uploadStatus === "idle" || uploadStatus === "error" ? (
             <>
               <div className="flex justify-center mb-4">
                 <div className="h-16 w-16 rounded-2xl bg-blue-50 flex items-center justify-center">
@@ -160,7 +169,7 @@ export default function ImportPage() {
                 Select CSV File
               </Button>
             </>
-          ) : status === "uploading" || status === "processing" ? (
+          ) : uploadStatus === "uploading" || uploadStatus === "processing" ? (
             <div className="py-8">
               <Loader2 className="h-10 w-10 animate-spin text-blue-600 mx-auto mb-4" />
               <p className="text-sm font-medium text-gray-900 mb-2">
@@ -168,7 +177,7 @@ export default function ImportPage() {
               </p>
               <Progress value={progress} max={100} className="max-w-xs mx-auto" />
             </div>
-          ) : status === "done" && results ? (
+          ) : uploadStatus === "done" && results ? (
             <div className="py-4">
               <CheckCircle2 className="h-12 w-12 text-green-500 mx-auto mb-4" />
               <h3 className="text-lg font-semibold text-gray-900 mb-2">
@@ -195,7 +204,7 @@ export default function ImportPage() {
                 </div>
               )}
               <div className="mt-6 flex gap-3 justify-center">
-                <Button onClick={() => { setStatus("idle"); setResults(null); setProgress(0); }}>
+                <Button onClick={() => { setUploadStatus("idle"); setResults(null); setProgress(0); }}>
                   Import Another File
                 </Button>
                 <Link href="/admin/questions">

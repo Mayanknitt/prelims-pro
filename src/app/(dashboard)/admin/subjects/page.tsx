@@ -34,6 +34,7 @@ export default function SubjectsPage() {
   const [newSubjectName, setNewSubjectName] = useState("");
   const [adding, setAdding] = useState(false);
 
+  if (!session) redirect("/login");
   if (session.user.role !== "ADMIN") redirect("/dashboard");
 
   useEffect(() => {

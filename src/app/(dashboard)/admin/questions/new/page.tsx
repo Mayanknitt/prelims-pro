@@ -63,6 +63,7 @@ export default function NewQuestionPage() {
   ]);
   const [correctAnswer, setCorrectAnswer] = useState("A");
 
+  if (!session) redirect("/login");
   if (session.user.role !== "ADMIN") redirect("/dashboard");
 
   const handleSubmit = async (e: React.FormEvent) => {
